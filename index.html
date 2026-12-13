@@ -1,24 +1,76 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Tao Anh</title>
-<style>body{background:#111;color:#fff;font-family:sans-serif;padding:20px;text-align:center}input,select{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:0}button{background:#22c55e;color:#fff;padding:14px;width:100%;border:0;border-radius:10px;font-size:18px;font-weight:bold}img{width:100%;border-radius:12px;margin-top:15px}</style>
+<title>AI Tao Anh Video</title>
+<style>body{background:#111;color:#fff;font-family:sans-serif;padding:18px;text-align:center}input,select{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:0;font-size:16px}button{padding:14px;width:100%;border:0;border-radius:10px;font-size:18px;font-weight:bold;margin:6px 0} .green{background:#22c55e;color:#fff} .purple{background:#a855f7;color:#fff} img,video{width:100%;border-radius:12px;margin-top:12px} .box{background:#222;padding:14px;border-radius:12px;margin-top:15px;text-align:left} a{color:#4ade80}</style>
 </head>
 <body>
-<h2>AI Tao Anh</h2>
-<input id="prompt" placeholder="Nhap mo ta anh...">
-<select id="ratio"><option value="1024x1024">Vuong 1:1</option><option value="768x1366">Doc 9:16</option><option value="1366x768">Ngang 16:9</option></select>
-<button onclick="taoAnh()">TAO ANH</button>
+<h2>AI Tao Anh - Video</h2>
+<input id="prompt" placeholder="Nhap mo ta... VD: co gai ao dai giua canh dong lua">
+<select id="ratio"><option value="1024x1024">Vuong 1:1 - Dang bai</option><option value="768x1366">Doc 9:16 - Reels / TikTok</option><option value="1366x768">Ngang 16:9 - YouTube</option></select>
+<button class="green" onclick="taoAnh()">TAO ANH</button>
 <img id="anh" style="display:none">
 <p id="load"></p>
+
+<div class="box">
+<b>🎬 TAO VIDEO TU ANH VUA TAO</b><br><br>
+<select id="hieuung">
+<option value="zoom">Hieu ung: Zoom dan vao</option>
+<option value="pan">Hieu ung: Quet ngang</option>
+<option value="zoomout">Hieu ung: Zoom dan ra</option>
+</select>
+<button class="purple" onclick="taoVideo()">TAO VIDEO 5 GIAY</button>
+<video id="vid" controls style="display:none"></video>
+<p id="load2"></p>
+<a id="taiVideo" style="display:none" download="video-ai.mp4">👉 BAM VAO DAY DE TAI VIDEO XUONG</a>
+<p style="font-size:13px;color:#aaa">Video nay tao truc tiep tren dien thoai tu anh AI, co the dang Reels / TikTok luon. Muon video AI chuyen dong nhu nguoi that thi bam nut duoi:</p>
+<button onclick="window.open('https://klingai.com','_blank')">MO KLING AI - TAO VIDEO CHUYEN DONG THAT</button>
+<button onclick="window.open('https://pika.art','_blank')">MO PIKA - TAO VIDEO MIEN PHI</button>
+</div>
+
 <script>
+let anhUrl='';
 function taoAnh(){
 let p=document.getElementById('prompt').value;
+if(!p){alert('Nhap mo ta anh truoc!');return}
 let r=document.getElementById('ratio').value.split('x');
 document.getElementById('load').innerText='Dang tao anh...';
-let url='https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width='+r[0]+'&height='+r[1]+'&seed='+Math.floor(Math.random()*9999)+'&nologo=true';
-let img=document.getElementById('anh'); img.src=url; img.style.display='block';
-img.onload=()=>document.getElementById('load').innerText='Xong! Bam giu vao anh de luu';
+anhUrl='https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width='+r[0]+'&height='+r[1]+'&seed='+Math.floor(Math.random()*99999)+'&nologo=true';
+let img=document.getElementById('anh'); img.crossOrigin='anonymous'; img.src=anhUrl; img.style.display='block';
+img.onload=()=>document.getElementById('load').innerText='Xong! Bam giu vao anh de luu. Gio bam TAO VIDEO o duoi.';
+}
+async function taoVideo(){
+if(!anhUrl){alert('Tao anh truoc roi moi tao video!');return}
+document.getElementById('load2').innerText='Dang tao video, doi 5 giay...';
+let img=document.getElementById('anh');
+let canvas=document.createElement('canvas'); canvas.width=720; canvas.height=1280;
+let ctx=canvas.getContext('2d');
+let stream=canvas.captureStream(30);
+let rec=new MediaRecorder(stream,{mimeType:'video/webm'});
+let chunks=[];
+rec.ondataavailable=e=>chunks.push(e.data);
+rec.onstop=()=>{
+let blob=new Blob(chunks,{type:'video/webm'});
+let url=URL.createObjectURL(blob);
+let v=document.getElementById('vid'); v.src=url; v.style.display='block';
+let a=document.getElementById('taiVideo'); a.href=url; a.style.display='block';
+document.getElementById('load2').innerText='Xong! Bam vao link de tai video xuong.';
+};
+rec.start();
+let start=Date.now();
+let hieuung=document.getElementById('hieuung').value;
+function ve(){
+let t=(Date.now()-start)/5000; if(t>1){rec.stop();return}
+ctx.fillStyle='#000'; ctx.fillRect(0,0,720,1280);
+let scale=1; let x=0; let y=0;
+if(hieuung=='zoom') scale=1+t*0.4;
+if(hieuung=='zoomout') scale=1.4-t*0.4;
+if(hieuung=='pan') x=-t*150;
+let w=720*scale, h=1280*scale;
+ctx.drawImage(img, x+(720-w)/2, (1280-h)/2, w, h);
+requestAnimationFrame(ve);
+}
+ve();
 }
 </script>
 </body>
