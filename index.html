@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Tao Anh</title>
+<style>body{background:#111;color:#fff;font-family:sans-serif;padding:20px;text-align:center}input,select{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:0}button{background:#22c55e;color:#fff;padding:14px;width:100%;border:0;border-radius:10px;font-size:18px;font-weight:bold}img{width:100%;border-radius:12px;margin-top:15px}</style>
+</head>
+<body>
+<h2>AI Tao Anh</h2>
+<input id="prompt" placeholder="Nhap mo ta anh...">
+<select id="ratio"><option value="1024x1024">Vuong 1:1</option><option value="768x1366">Doc 9:16</option><option value="1366x768">Ngang 16:9</option></select>
+<button onclick="taoAnh()">TAO ANH</button>
+<img id="anh" style="display:none">
+<p id="load"></p>
+<script>
+function taoAnh(){
+let p=document.getElementById('prompt').value;
+let r=document.getElementById('ratio').value.split('x');
+document.getElementById('load').innerText='Dang tao anh...';
+let url='https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width='+r[0]+'&height='+r[1]+'&seed='+Math.floor(Math.random()*9999)+'&nologo=true';
+let img=document.getElementById('anh'); img.src=url; img.style.display='block';
+img.onload=()=>document.getElementById('load').innerText='Xong! Bam giu vao anh de luu';
+}
+</script>
+</body>
+</html>
