@@ -1,73 +1,109 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Tao Anh Video</title>
-<style>body{background:#111;color:#fff;font-family:sans-serif;padding:18px;text-align:center}input,select{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:0;font-size:16px}button{padding:14px;width:100%;border:0;border-radius:10px;font-size:18px;font-weight:bold;margin:6px 0} .green{background:#22c55e;color:#fff} .purple{background:#a855f7;color:#fff} img,video{width:100%;border-radius:12px;margin-top:12px} .box{background:#222;padding:14px;border-radius:12px;margin-top:15px;text-align:left} a{color:#4ade80}</style>
+<title>AI Thong Minh - Tu Loi Thoai Ra Video</title>
+<style>body{background:#111;color:#fff;font-family:sans-serif;padding:16px;text-align:center}textarea,input,select{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:0;font-size:16px}button{padding:15px;width:100%;border:0;border-radius:10px;font-size:18px;font-weight:bold;margin:6px 0}.green{background:#22c55e;color:#fff}.purple{background:#a855f7;color:#fff}.blue{background:#3b82f6;color:#fff}img,video{width:100%;border-radius:12px;margin-top:10px}.box{background:#222;padding:14px;border-radius:12px;text-align:left;margin-top:10px}.canh{background:#333;padding:10px;border-radius:10px;margin:8px 0}.canh img{width:100%}</style>
 </head>
 <body>
-<h2>AI Tao Anh - Video</h2>
-<input id="prompt" placeholder="Nhap mo ta... VD: co gai ao dai giua canh dong lua">
-<select id="ratio"><option value="1024x1024">Vuong 1:1 - Dang bai</option><option value="768x1366">Doc 9:16 - Reels / TikTok</option><option value="1366x768">Ngang 16:9 - YouTube</option></select>
-<button class="green" onclick="taoAnh()">TAO ANH</button>
-<img id="anh" style="display:none">
-<p id="load"></p>
+<h2>🤖 AI Thong Minh<br><span style="font-size:14px;color:#aaa">Viet loi thoai -> Tu ra Video</span></h2>
 
+<textarea id="loithoai" rows="6" placeholder="Viet loi thoai o day, moi dong la 1 canh... VD:
+Nam 20 tuoi, toi trang tay, trong tui chi con 50 nghin.
+Toi bat dau ban hang rong ngoai cho dem.
+Dem nao toi cung dong hang toi 2 gio sang."></textarea>
+
+<select id="giong"><option value="1">Giong Nam - Cham</option><option value="0.9">Giong Nu - Nhe</option></select>
+<select id="ratio"><option value="768x1366">Doc 9:16 - Reels / TikTok</option><option value="1024x1024">Vuong 1:1</option><option value="1366x768">Ngang 16:9</option></select>
+
+<button class="green" onclick="aiLamVideo()">✨ AI TU LAM VIDEO</button>
+<button class="blue" onclick="docThu()">🔊 NGHE THU LOI THOAI</button>
+<p id="trangthai"></p>
+<div id="listCanh"></div>
 <div class="box">
-<b>🎬 TAO VIDEO TU ANH VUA TAO</b><br><br>
-<select id="hieuung">
-<option value="zoom">Hieu ung: Zoom dan vao</option>
-<option value="pan">Hieu ung: Quet ngang</option>
-<option value="zoomout">Hieu ung: Zoom dan ra</option>
-</select>
-<button class="purple" onclick="taoVideo()">TAO VIDEO 5 GIAY</button>
+<b>🎬 VIDEO HOAN CHINH</b><br>
 <video id="vid" controls style="display:none"></video>
 <p id="load2"></p>
-<a id="taiVideo" style="display:none" download="video-ai.mp4">👉 BAM VAO DAY DE TAI VIDEO XUONG</a>
-<p style="font-size:13px;color:#aaa">Video nay tao truc tiep tren dien thoai tu anh AI, co the dang Reels / TikTok luon. Muon video AI chuyen dong nhu nguoi that thi bam nut duoi:</p>
-<button onclick="window.open('https://klingai.com','_blank')">MO KLING AI - TAO VIDEO CHUYEN DONG THAT</button>
-<button onclick="window.open('https://pika.art','_blank')">MO PIKA - TAO VIDEO MIEN PHI</button>
+<a id="taiVideo" style="display:none" download="video-ai-thong-minh.mp4">👉 BAM VAO DAY DE TAI VIDEO</a>
+<p style="font-size:13px;color:#aaa">AI se tu doc loi thoai bang giong noi, ban bat loa khi xem. Neu muon giong hay hon, mang video nay vao 【entity-CapCut¦canonical_name=CapCut】 > Van ban > Chuyen van ban thanh giong noi.</p>
 </div>
+<button class="purple" onclick="mauKhoiNghiep()">📝 LAY MAU KICH BAN KHOI NGHIEP 1 PHUT</button>
 
 <script>
-let anhUrl='';
-function taoAnh(){
-let p=document.getElementById('prompt').value;
-if(!p){alert('Nhap mo ta anh truoc!');return}
-let r=document.getElementById('ratio').value.split('x');
-document.getElementById('load').innerText='Dang tao anh...';
-anhUrl='https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width='+r[0]+'&height='+r[1]+'&seed='+Math.floor(Math.random()*99999)+'&nologo=true';
-let img=document.getElementById('anh'); img.crossOrigin='anonymous'; img.src=anhUrl; img.style.display='block';
-img.onload=()=>document.getElementById('load').innerText='Xong! Bam giu vao anh de luu. Gio bam TAO VIDEO o duoi.';
+let cacAnh=[];
+function mauKhoiNghiep(){
+document.getElementById('loithoai').value=`Nam 20 tuoi, toi trang tay, trong tui chi con 50 nghin, va mot giac mo khong ai tin.
+Toi bat dau ban hang rong ngoai cho dem, nguoi ta cuoi, toi van ban.
+Dem nao toi cung dong hang toi 2 gio sang, trong khi ban be dang ngu.
+Toi hoc ban hang online mien phi tren dien thoai, tung chut mot.
+Roi don hang dau tien toi, chi 120 nghin thoi, nhung la ca mot gia tai.
+Sau 1 nam, toi co cua hang dau tien, nho thoi, nhung la cua toi.
+Bay gio toi hieu, khong ai giau sau mot dem, chi co nguoi khong bo cuoc.`;
+alert('Da nap mau khoi nghiep! Bam AI TU LAM VIDEO ngay.');
 }
-async function taoVideo(){
-if(!anhUrl){alert('Tao anh truoc roi moi tao video!');return}
-document.getElementById('load2').innerText='Dang tao video, doi 5 giay...';
-let img=document.getElementById('anh');
+function docThu(){
+let t=document.getElementById('loithoai').value; if(!t){alert('Viet loi thoai truoc!');return}
+let u=new SpeechSynthesisUtterance(t); u.lang='vi-VN'; u.rate=0.95; speechSynthesis.speak(u);
+}
+function taoPromptTuLoiThoai(cau){
+let c=cau.toLowerCase();
+if(c.includes('trang tay')||c.includes('50 nghin')) return 'chang trai tre Viet Nam mac ao phong cu ngoi trong phong tro nho toi om';
+if(c.includes('cho dem')||c.includes('ban hang rong')) return 'chang trai tre Viet Nam ban hang rong ngoai cho dem';
+if(c.includes('dong hang')||c.includes('2 gio')) return 'chang trai tre Viet Nam dong goi hang trong phong tro dem khuya';
+if(c.includes('hoc')||c.includes('online')) return 'chang trai tre Viet Nam hoc ban hang online truoc laptop cu';
+if(c.includes('don hang')||c.includes('120')) return 'chang trai tre Viet Nam vui mung khi nhan don hang dau tien';
+if(c.includes('cua hang')) return 'chang trai tre Viet Nam mo cua hang nho dau tien nang sang';
+if(c.includes('khong bo cuoc')||c.includes('gia u')) return 'chang trai tre Viet Nam thanh dat dung truoc cua hang lon, tu tin';
+return 'chang trai tre Viet Nam khoi nghiep, co gang, anh sang dep, Viet Nam';
+}
+async function aiLamVideo(){
+let text=document.getElementById('loithoai').value.trim();
+if(!text){alert('Hay viet loi thoai truoc!');return}
+let cacCau=text.split('\n').filter(s=>s.trim().length>3);
+document.getElementById('trangthai').innerText='AI dang hieu '+cacCau.length+' canh... Dang tao anh, cho 1 chut, AI dang lam!';
+document.getElementById('listCanh').innerHTML='';
+cacAnh=[];
+let r=document.getElementById('ratio').value.split('x');
+for(let i=0;i<cacCau.length;i++){
+let prompt=taoPromptTuLoiThoai(cacCau[i]);
+let div=document.createElement('div'); div.className='canh';
+div.innerHTML='<b>Canh '+(i+1)+':</b> '+cacCau[i]+'<br><small>Prompt AI tu hieu: '+prompt+'</small><br><i>Dang tao anh...</i>';
+document.getElementById('listCanh').appendChild(div);
+let url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width='+r[0]+'&height='+r[1]+'&seed='+Math.floor(Math.random()*99999)+'&nologo=true';
+let img=new Image(); img.crossOrigin='anonymous'; img.src=url;
+await new Promise(res=>{img.onload=res; img.onerror=res; setTimeout(res,8000);});
+div.querySelector('i').innerText='Xong anh!';
+let im=document.createElement('img'); im.src=url; div.appendChild(im);
+cacAnh.push({img:img, text:cacCau[i]});
+if(i<cacCau.length-1){document.getElementById('trangthai').innerText='Xong canh '+(i+1)+'/'+cacCau.length+' - Cho 5 giay de tranh bi gioi han...'; await new Promise(res=>setTimeout(res,5000));}
+}
+document.getElementById('trangthai').innerText='Da tao xong '+cacAnh.length+' anh! Dang ghep thanh video va doc loi thoai...';
+ghepVideo();
+}
+function ghepVideo(){
+if(cacAnh.length==0) return;
 let canvas=document.createElement('canvas'); canvas.width=720; canvas.height=1280;
 let ctx=canvas.getContext('2d');
 let stream=canvas.captureStream(30);
 let rec=new MediaRecorder(stream,{mimeType:'video/webm'});
-let chunks=[];
-rec.ondataavailable=e=>chunks.push(e.data);
-rec.onstop=()=>{
-let blob=new Blob(chunks,{type:'video/webm'});
-let url=URL.createObjectURL(blob);
-let v=document.getElementById('vid'); v.src=url; v.style.display='block';
-let a=document.getElementById('taiVideo'); a.href=url; a.style.display='block';
-document.getElementById('load2').innerText='Xong! Bam vao link de tai video xuong.';
-};
+let chunks=[]; rec.ondataavailable=e=>chunks.push(e.data);
+rec.onstop=()=>{let blob=new Blob(chunks,{type:'video/webm'}); let url=URL.createObjectURL(blob); let v=document.getElementById('vid'); v.src=url; v.style.display='block'; let a=document.getElementById('taiVideo'); a.href=url; a.style.display='block'; document.getElementById('load2').innerText='XONG! Video day du da co. Bam tai xuong de dang Reels.';};
 rec.start();
-let start=Date.now();
-let hieuung=document.getElementById('hieuung').value;
+let idx=0; let start=Date.now();
+let fullText=cacAnh.map(a=>a.text).join('. ');
+let u=new SpeechSynthesisUtterance(fullText); u.lang='vi-VN'; u.rate=0.95; speechSynthesis.speak(u);
 function ve(){
-let t=(Date.now()-start)/5000; if(t>1){rec.stop();return}
+if(idx>=cacAnh.length){rec.stop(); speechSynthesis.cancel(); return}
+let t=(Date.now()-start)/5000;
+if(t>=1){idx++; start=Date.now(); if(idx>=cacAnh.length){rec.stop(); return} }
+let cur=cacAnh[idx]; if(!cur) return;
 ctx.fillStyle='#000'; ctx.fillRect(0,0,720,1280);
-let scale=1; let x=0; let y=0;
-if(hieuung=='zoom') scale=1+t*0.4;
-if(hieuung=='zoomout') scale=1.4-t*0.4;
-if(hieuung=='pan') x=-t*150;
-let w=720*scale, h=1280*scale;
-ctx.drawImage(img, x+(720-w)/2, (1280-h)/2, w, h);
+let scale=1+t*0.2; let w=720*scale, h=1280*scale;
+try{ctx.drawImage(cur.img,(720-w)/2,(1280-h)/2,w,h);}catch(e){}
+ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(0,1050,720,230);
+ctx.fillStyle='#fff'; ctx.font='bold 32px sans-serif';
+let txt=cur.text; if(txt.length>38) txt=txt.substring(0,38)+'...';
+ctx.fillText(txt,20,1120);
+ctx.font='20px sans-serif'; ctx.fillText('Canh '+(idx+1)+'/'+cacAnh.length+' - AI Tu Lam',20,1180);
 requestAnimationFrame(ve);
 }
 ve();
