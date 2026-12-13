@@ -6,19 +6,23 @@
 </head>
 <body>
 <h2>🤖 AI Chat Cua Ban</h2>
-<input id="key" placeholder="Dan API Key Gemini vao day 1 lan duy nhat">
-<div id="chat"><div class="msg">Xin chao! Ban hoi gi minh cung tra loi. Vi du: Lam video tuyet roi 30 giay</div></div>
+<input id="key" placeholder="Dan API Key vao day">
+<div id="chat"><div class="msg">Xin chao! Hoi gi minh cung tra loi.</div></div>
 <input id="hoi" placeholder="Hoi gi cung duoc...">
 <button onclick="gui()">GUI</button>
 <div id="anh"></div>
 <script>
 async function gui(){
-let k=document.getElementById('key').value; let h=document.getElementById('hoi').value; if(!h) return;
+let k=document.getElementById('key').value.trim(); let h=document.getElementById('hoi').value; if(!h) return;
 localStorage.setItem('geminiKey',k);
 let chat=document.getElementById('chat'); chat.innerHTML+='<div class="msg me">'+h+'</div>'; document.getElementById('hoi').value='';
-if(h.toLowerCase().includes('anh')||h.toLowerCase().includes('video')||h.toLowerCase().includes('tuyet')){document.getElementById('anh').innerHTML='<p>Dang tao anh...</p><img src="https://image.pollinations.ai/prompt/'+encodeURIComponent(h)+'?width=768&height=1366&seed='+Math.floor(Math.random()*99999)+'&nologo=true">';}
 let d=document.createElement('div'); d.className='msg'; d.innerText='AI dang nghi...'; chat.appendChild(d); chat.scrollTop=9999;
-try{let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Ban la AI tieng Viet, tra loi ngan gon, don gian, de hieu. Cau hoi: '+h}]}]})}); let j=await r.json(); d.innerText=j.candidates[0].content.parts[0].text;}catch(e){d.innerText='Chua co API Key hoac Key sai. Dan Key vao o tren cung nhe.';}
+try{
+let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:'Ban la AI tieng Viet, tra loi ngan gon, don gian. Cau hoi: '+h}]}]})});
+let j=await r.json();
+if(j.error){d.innerText='Loi: '+j.error.message; return;}
+d.innerText=j.candidates[0].content.parts[0].text;
+}catch(e){d.innerText='Loi ket noi: '+e.message;}
 }
 document.getElementById('key').value=localStorage.getItem('geminiKey')||'';
 </script>
