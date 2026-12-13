@@ -6,7 +6,7 @@
 </head>
 <body>
 <h2>🤖 AI Chat Mien Phi - Khong Can Key</h2>
-<div id="chat"><div class="msg">Xin chao! Hoi gi minh cung tra loi. Vi du: Viet loi thoai tuyet roi 30 giay</div></div>
+<div id="chat"><div class="msg">Xin chao! Hoi gi minh cung tra loi.</div></div>
 <input id="hoi" placeholder="Hoi gi cung duoc...">
 <button onclick="gui()">GUI</button>
 <div id="anh"></div>
@@ -14,9 +14,8 @@
 async function gui(){
 let h=document.getElementById('hoi').value; if(!h) return;
 let chat=document.getElementById('chat'); chat.innerHTML+='<div class="msg me">'+h+'</div>'; document.getElementById('hoi').value='';
-if(h.toLowerCase().includes('tuyet')||h.toLowerCase().includes('anh')||h.toLowerCase().includes('video')){document.getElementById('anh').innerHTML='<p>Dang tao anh...</p><img src="https://image.pollinations.ai/prompt/'+encodeURIComponent(h)+'?width=768&height=1366&seed='+Math.floor(Math.random()*99999)+'&nologo=true">';}
-let d=document.createElement('div'); d.className='msg'; d.innerText='AI dang nghi...'; chat.appendChild(d); chat.scrollTop=9999;
-try{let r=await fetch('https://text.pollinations.ai/'+encodeURIComponent('Ban la AI tieng Viet, tra loi ngan gon, don gian, de hieu. Cau hoi: '+h)); let t=await r.text(); d.innerText=t;}catch(e){d.innerText='Loi ket noi, thu lai nhe.';}
+let d=document.createElement('div'); d.className='msg'; d.innerText='AI dang nghi...'; chat.appendChild(d);
+try{let r=await fetch('https://text.pollinations.ai/'+encodeURIComponent('Ban la AI tieng Viet, tra loi ngan gon, don gian. Cau hoi: '+h)); let t=await r.text(); d.innerText=t;}catch(e){d.innerText='Loi ket noi, thu lai nhe.';}
 }
 </script>
 </body>
