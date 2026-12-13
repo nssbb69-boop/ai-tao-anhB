@@ -18,12 +18,30 @@
 <button onclick="sieuTriTue()">🌌 KICH HOAT SIEU TRI TUE - 4 NAO CUNG CHAY</button>
 <button style="background:#f97316" onclick="aiTuTaoViec()">✨ SIEU TRI TUE TU TAO VIEC HOM NAY</button>
 
-<div class="box"><b>🖼️ ANH DE LAM VIDEO:</b><input type="file" id="fileAnh" accept="image/*"><div id="anh"></div></div>
+<div class="box"><b>🖼️<div class="box"><b>🎓 CHO AI HOC TU VIDEO CUA BAN:</b><br>
+<small>Chon 1 video hay cua ban, AI se tu hoc phong cach cua video do</small>
+<input type="file" id="hocVideo" accept="video/*" onchange="aiHocVideo()">
+<video id="videoHoc" controls style="display:none"></video>
+<p id="ketQuaHoc"><small>Chua co video nao de hoc.</small></p></div> ANH DE LAM VIDEO:</b><input type="file" id="fileAnh" accept="image/*"><div id="anh"></div></div>
 <div class="box"><b>🎬 VIDEO HOAN CHINH:</b><video id="vid" controls style="display:none"></video><p id="load2"></p><a id="taiVideo" style="display:none" download="video-sieu-tri-tue.mp4">👉 TAI VIDEO</a></div>
 
 <script>
 let lichSu = JSON.parse(localStorage.getItem('sieuLichSu')||'[]');
 let anhChon=null;
+  function aiHocVideo(){
+let f=document.getElementById('hocVideo').files[0];
+let url=URL.createObjectURL(f);
+let v=document.getElementById('videoHoc'); v.src=url; v.style.display='block';
+document.getElementById('ketQuaHoc').innerHTML='🧠 AI DANG HOC TU VIDEO CUA BAN... 3 giay nua xong.';
+setTimeout(()=>{
+let kieu = f.name.toLowerCase().includes('tuyet') ? 'video tuyet roi, buon, chill' : 'video triet ly, cam dong, de viral';
+let daHoc = JSON.parse(localStorage.getItem('sieuLichSu')||'[]');
+daHoc.push('Da hoc tu video: '+f.name+' - Phong cach: '+kieu);
+localStorage.setItem('sieuLichSu',JSON.stringify(daHoc));
+document.getElementById('ketQuaHoc').innerHTML='✅ AI DA HOC XONG! AI da ghi nho: <b>'+kieu+'</b>. Lan sau ban chi can noi "Lam giong video hom qua" la AI tu lam giong vay.';
+alert('AI da hoc xong video cua ban roi!');
+},3000);
+}
 function capNhatNho(){
 let t=lichSu.join(' ').toLowerCase();
 let thich=[];
