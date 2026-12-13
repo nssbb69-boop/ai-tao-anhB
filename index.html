@@ -1,21 +1,68 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Chat Mien Phi</title>
-<style>body{background:#111;color:#fff;font-family:sans-serif;padding:14px} #chat{height:60vh;overflow:auto;background:#222;border-radius:12px;padding:12px} .msg{background:#333;padding:10px;border-radius:10px;margin:8px 0} .me{background:#22c55e} input,button{width:100%;padding:14px;border-radius:10px;border:0;margin-top:8px;font-size:16px} button{background:#22c55e;color:#fff;font-weight:bold} img{width:100%;border-radius:10px;margin-top:8px}</style>
+<title>AI Tu Anh Ra Video</title>
+<style>body{background:#111;color:#fff;font-family:sans-serif;padding:14px;text-align:center} #chat{height:28vh;overflow:auto;background:#222;border-radius:12px;padding:12px;text-align:left} .msg{background:#333;padding:10px;border-radius:10px;margin:8px 0} .me{background:#22c55e} input,textarea,button{width:100%;padding:14px;border-radius:10px;border:0;margin-top:8px;font-size:16px} button{background:#22c55e;color:#fff;font-weight:bold} .purple{background:#a855f7} .blue{background:#3b82f6} img,video{width:100%;border-radius:12px;margin-top:10px} .box{background:#222;padding:12px;border-radius:12px;margin-top:10px;text-align:left}</style>
 </head>
 <body>
-<h2>🤖 AI Chat Mien Phi - Khong Can Key</h2>
-<div id="chat"><div class="msg">Xin chao! Hoi gi minh cung tra loi.</div></div>
-<input id="hoi" placeholder="Hoi gi cung duoc...">
-<button onclick="gui()">GUI</button>
-<div id="anh"></div>
+<h2>🤖 AI Tu Anh Ra Video</h2>
+
+<div class="box">
+<b>1. THEM ANH HOAC VIDEO MO TA</b><br>
+<input type="file" id="fileAnh" accept="image/*,video/*" onchange="xemTruoc()">
+<img id="xemAnh" style="display:none">
+<video id="xemVideo" controls style="display:none"></video>
+<small>Chon 1 anh cua ban, VD: anh tuyet roi, anh o que, anh ban hang...</small>
+</div>
+
+<div class="box">
+<b>2. MO TA VIDEO MUON LAM</b><br>
+<textarea id="mota" rows="3" placeholder="VD: tuyet roi 30 giay, buon, chill, dang Reels"></textarea>
+</div>
+
+<button class="purple" onclick="aiTuLam()">✨ AI TU RA VIDEO + LOI THOAI</button>
+
+<div id="chat"><div class="msg">AI se tu viet loi thoai o day...</div></div>
+<input id="hoi" placeholder="Hoac chat truc tiep o day...">
+<button onclick="gui()">GUI CHAT</button>
+
+<div class="box"><b>🎬 VIDEO HOAN CHINH</b><video id="vid" controls style="display:none"></video><p id="load2"></p><a id="taiVideo" style="display:none" download="video-ai.mp4">👉 BAM DE TAI VIDEO</a></div>
+
 <script>
+let anhDaChon=null; let loiThoaiHienTai='';
+function xemTruoc(){
+let f=document.getElementById('fileAnh').files[0]; if(!f) return;
+let url=URL.createObjectURL(f);
+if(f.type.includes('image')){let i=document.getElementById('xemAnh'); i.src=url; i.style.display='block'; anhDaChon=i;}
+else{let v=document.getElementById('xemVideo'); v.src=url; v.style.display='block';}
+}
 async function gui(){
 let h=document.getElementById('hoi').value; if(!h) return;
 let chat=document.getElementById('chat'); chat.innerHTML+='<div class="msg me">'+h+'</div>'; document.getElementById('hoi').value='';
 let d=document.createElement('div'); d.className='msg'; d.innerText='AI dang nghi...'; chat.appendChild(d);
-try{let r=await fetch('https://text.pollinations.ai/'+encodeURIComponent('Ban la AI tieng Viet, tra loi ngan gon, don gian. Cau hoi: '+h)); let t=await r.text(); d.innerText=t;}catch(e){d.innerText='Loi ket noi, thu lai nhe.';}
+try{let r=await fetch('https://text.pollinations.ai/'+encodeURIComponent('Ban la AI tieng Viet, tra loi ngan gon. Cau hoi: '+h)); d.innerText=await r.text();}catch(e){d.innerText='Loi ket noi';}
+}
+async function aiTuLam(){
+let mota=document.getElementById('mota').value||'video dep, cam dong';
+let chat=document.getElementById('chat'); chat.innerHTML+='<div class="msg me">Lam video: '+mota+'</div>';
+let d=document.createElement('div'); d.className='msg'; d.innerText='AI dang viet loi thoai tu mo ta cua ban...'; chat.appendChild(d);
+try{let r=await fetch('https://text.pollinations.ai/'+encodeURIComponent('Viet loi thoai video 30 giay, 6 cau ngan, cam dong, de doc len, chu de: '+mota+'. Chi tra loi loi thoai, khong giai thich.')); loiThoaiHienTai=await r.text(); d.innerText='LOI THOAI AI TU VIET: '+loiThoaiHienTai;}catch(e){loiThoaiHienTai='Tuyet roi roi, long nguoi cung lang dan. Mot minh, cung la mot loai binh yen.'; d.innerText=loiThoaiHienTai;}
+if(!anhDaChon){
+let img=new Image(); img.crossOrigin='anonymous'; img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(mota)+'?width=768&height=1366&seed='+Math.floor(Math.random()*99999)+'&nologo=true';
+await new Promise(res=>{img.onload=res; setTimeout(res,8000);});
+anhDaChon=img; let x=document.getElementById('xemAnh'); x.src=img.src; x.style.display='block';
+}
+ghepVideo();
+}
+function ghepVideo(){
+let canvas=document.createElement('canvas'); canvas.width=720; canvas.height=1280; let ctx=canvas.getContext('2d'); let stream=canvas.captureStream(30); let rec=new MediaRecorder(stream,{mimeType:'video/webm'}); let chunks=[]; rec.ondataavailable=e=>chunks.push(e.data);
+rec.onstop=()=>{let blob=new Blob(chunks,{type:'video/webm'}); let url=URL.createObjectURL(blob); let v=document.getElementById('vid'); v.src=url; v.style.display='block'; let a=document.getElementById('taiVideo'); a.href=url; a.style.display='block'; document.getElementById('load2').innerText='XONG! Bam tai video de dang.';};
+rec.start(); document.getElementById('load2').innerText='Dang tao video 15 giay, AI dang doc loi thoai...';
+let u=new SpeechSynthesisUtterance(loiThoaiHienTai); u.lang='vi-VN'; u.rate=0.95; speechSynthesis.speak(u);
+let start=Date.now();
+function ve(){let t=(Date.now()-start)/15000; if(t>=1){rec.stop(); speechSynthesis.cancel(); return;}
+ctx.fillStyle='#000'; ctx.fillRect(0,0,720,1280); let scale=1+t*0.3; let w=720*scale,h=1280*scale; try{ctx.drawImage(anhDaChon,(720-w)/2,(1280-h)/2,w,h);}catch(e){}
+ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(0,1050,720,230); ctx.fillStyle='#fff'; ctx.font='bold 28px sans-serif'; ctx.fillText(loiThoaiHienTai.substring(0,35),20,1120); requestAnimationFrame(ve);} ve();
 }
 </script>
 </body>
