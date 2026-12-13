@@ -1,132 +1,26 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Cap 2 - Co Tri Nho</title>
-<style>body{background:#111;color:#fff;font-family:sans-serif;padding:16px;text-align:center}textarea,input,select{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:0;font-size:16px}button{padding:14px;width:100%;border:0;border-radius:10px;font-size:17px;font-weight:bold;margin:6px 0}.green{background:#22c55e;color:#fff}.purple{background:#a855f7;color:#fff}.blue{background:#3b82f6;color:#fff}.orange{background:#f97316;color:#fff}img,video{width:100%;border-radius:12px;margin-top:10px}.box{background:#222;padding:14px;border-radius:12px;text-align:left;margin-top:10px}.canh{background:#333;padding:10px;border-radius:10px;margin:8px 0}.lichsu{background:#1e293b;padding:10px;border-radius:10px;margin:6px 0;text-align:left}.tag{display:inline-block;background:#22c55e;padding:4px 10px;border-radius:20px;font-size:12px;margin:2px}</style>
+<title>AI Chat Cua Huy</title>
+<style>body{background:#111;color:#fff;font-family:sans-serif;padding:14px} #chat{height:55vh;overflow:auto;background:#222;border-radius:12px;padding:12px} .msg{background:#333;padding:10px;border-radius:10px;margin:8px 0} .me{background:#22c55e} input,button{width:100%;padding:14px;border-radius:10px;border:0;margin-top:8px;font-size:16px} button{background:#22c55e;color:#fff;font-weight:bold} img{width:100%;border-radius:10px;margin-top:8px}</style>
 </head>
 <body>
-<h2>🤖 AI Cap 2 - Co Tri Nho<br><span style="font-size:13px;color:#aaa">Cang dung, cang hieu ban</span></h2>
-
-<div class="box">
-<b>🧠 TRI NHO CUA AI</b><br>
-<span id="thongtinNho">Dang tai tri nho...</span><br>
-<span class="tag" id="tagChuDe">Chu de: Khoi nghiep</span>
-<span class="tag" id="tagSoVideo">Da lam: 0 video</span>
-<button class="orange" onclick="lamLaiHomQua()">🔁 LAM LAI NHU HOM QUA - 1 BAM</button>
-<button onclick="xoaNho()">🗑️ Xoa tri nho, day lai tu dau</button>
-</div>
-
-<label style="text-align:left;display:block">Ten cua ban (AI se nho):</label>
-<input id="tenBan" placeholder="VD: Huy" oninput="luuThongTin()">
-<label style="text-align:left;display:block">Phong cach ban thich:</label>
-<select id="phongCach" onchange="luuThongTin()">
-<option value="Khoi nghiep">Khoi nghiep / Lam giau</option>
-<option value="Triet ly">Triet ly cuoc song</option>
-<option value="Doi thuong">Doi thuong o que</option>
-<option value="Tinh yeu">Tinh yeu</option>
-</select>
-
-<textarea id="loithoai" rows="6" placeholder="Viet loi thoai o day, moi dong la 1 canh..."></textarea>
-<select id="giong"><option value="1">Giong Nam</option><option value="0.9">Giong Nu</option></select>
-<select id="ratio"><option value="768x1366">Doc 9:16 - Reels</option><option value="1024x1024">Vuong 1:1</option></select>
-
-<button class="green" onclick="aiLamVideo()">✨ AI TU LAM VIDEO</button>
-<button class="blue" onclick="goiYTheoTriNho()">💡 GOI Y THEO TRI NHO - AI TU NGHI</button>
-<p id="trangthai"></p>
-<div id="listCanh"></div>
-
-<div class="box"><b>🎬 VIDEO HOAN CHINH</b><video id="vid" controls style="display:none"></video><p id="load2"></p><a id="taiVideo" style="display:none" download="video-ai.mp4">👉 BAM DE TAI VIDEO</a></div>
-
-<div class="box"><b>📚 LICH SU VIDEO DA LAM</b><div id="lichsu"></div></div>
-<button class="purple" onclick="mauKhoiNghiep()">📝 LAY MAU KHOI NGHIEP</button>
-
+<h2>🤖 AI Chat Cua Ban</h2>
+<input id="key" placeholder="Dan API Key Gemini vao day 1 lan duy nhat">
+<div id="chat"><div class="msg">Xin chao! Ban hoi gi minh cung tra loi. Vi du: Lam video tuyet roi 30 giay</div></div>
+<input id="hoi" placeholder="Hoi gi cung duoc...">
+<button onclick="gui()">GUI</button>
+<div id="anh"></div>
 <script>
-let cacAnh=[];
-let nho = JSON.parse(localStorage.getItem('aiTriNho')||'{"ten":"","phongCach":"Khoi nghiep","soVideo":0,"lichSu":[],"loiThoaiCu":""}');
-function luuNho(){localStorage.setItem('aiTriNho',JSON.stringify(nho)); hienThiNho();}
-function luuThongTin(){nho.ten=document.getElementById('tenBan').value; nho.phongCach=document.getElementById('phongCach').value; luuNho();}
-function hienThiNho(){
-document.getElementById('tenBan').value=nho.ten||'';
-document.getElementById('phongCach').value=nho.phongCach||'Khoi nghiep';
-document.getElementById('thongtinNho').innerText=(nho.ten?('Xin chao '+nho.ten+'! '):'')+'AI nho ban thich chu de '+nho.phongCach+'. Da cung ban lam '+nho.soVideo+' video.';
-document.getElementById('tagChuDe').innerText='Chu de: '+nho.phongCach;
-document.getElementById('tagSoVideo').innerText='Da lam: '+nho.soVideo+' video';
-let ls=document.getElementById('lichsu'); ls.innerHTML='';
-if(nho.lichSu.length==0) ls.innerHTML='<small>Chua co video nao. Lam video dau tien di!</small>';
-nho.lichSu.slice().reverse().forEach((item,idx)=>{
-let d=document.createElement('div'); d.className='lichsu';
-d.innerHTML='<b>#'+(nho.lichSu.length-idx)+' - '+item.ngay+'</b><br>'+item.text.substring(0,80)+'...<br><button style="padding:8px;font-size:14px" onclick="lamLai('+ (nho.lichSu.length-1-idx) +')">Lam lai video nay</button>';
-ls.appendChild(d);
-});
+async function gui(){
+let k=document.getElementById('key').value; let h=document.getElementById('hoi').value; if(!h) return;
+localStorage.setItem('geminiKey',k);
+let chat=document.getElementById('chat'); chat.innerHTML+='<div class="msg me">'+h+'</div>'; document.getElementById('hoi').value='';
+if(h.toLowerCase().includes('anh')||h.toLowerCase().includes('video')||h.toLowerCase().includes('tuyet')){document.getElementById('anh').innerHTML='<p>Dang tao anh...</p><img src="https://image.pollinations.ai/prompt/'+encodeURIComponent(h)+'?width=768&height=1366&seed='+Math.floor(Math.random()*99999)+'&nologo=true">';}
+let d=document.createElement('div'); d.className='msg'; d.innerText='AI dang nghi...'; chat.appendChild(d); chat.scrollTop=9999;
+try{let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Ban la AI tieng Viet, tra loi ngan gon, don gian, de hieu. Cau hoi: '+h}]}]})}); let j=await r.json(); d.innerText=j.candidates[0].content.parts[0].text;}catch(e){d.innerText='Chua co API Key hoac Key sai. Dan Key vao o tren cung nhe.';}
 }
-function xoaNho(){if(confirm('Xoa het tri nho?')){localStorage.removeItem('aiTriNho'); location.reload();}}
-function lamLai(i){document.getElementById('loithoai').value=nho.lichSu[i].text; alert('Da nap lai loi thoai cu! Bam AI TU LAM VIDEO.');}
-function lamLaiHomQua(){
-if(!nho.loiThoaiCu){alert('Chua co video hom qua! Hay lam 1 video truoc.');return}
-document.getElementById('loithoai').value=nho.loiThoaiCu;
-aiLamVideo();
-}
-function goiYTheoTriNho(){
-let pc=nho.phongCach||'Khoi nghiep';
-let goiy='';
-if(pc=='Khoi nghiep') goiy=`Hom nay, toi bi mat mot don hang lon. Ai cung bao toi that bai. Nhung toi hieu, that bai chi la bai hoc. Toi dung day, lam lai tu dau, va lan nay toi manh me hon.`;
-else if(pc=='Triet ly') goiy=`Cuoc doi khong phai la cuoc dua. Ai cung co toc do cua rieng minh. Dung so di cham, chi so dung lai. Hom nay ban met, hay nghi mot chut, roi di tiep.`;
-else if(pc=='Doi thuong') goiy=`Sang nay o que, me nau canh chua ca. Mui khoi bep, tieng ga gay. Hanh phuc doi khi chi don gian vay thoi.`;
-else goiy=`Anh gap em vao mot chieu mua. Em cuoi, anh quen het met moi. Tu do anh hieu, tinh yeu khong can on ao, chi can o ben nhau.`;
-document.getElementById('loithoai').value=goiy;
-alert('AI da tu nghi loi thoai theo phong cach '+pc+' cua ban! Bam AI TU LAM VIDEO.');
-}
-function mauKhoiNghiep(){
-document.getElementById('loithoai').value=`Nam 20 tuoi, toi trang tay, trong tui chi con 50 nghin, va mot giac mo khong ai tin.
-Toi bat dau ban hang rong ngoai cho dem, nguoi ta cuoi, toi van ban.
-Dem nao toi cung dong hang toi 2 gio sang, trong khi ban be dang ngu.
-Toi hoc ban hang online mien phi tren dien thoai, tung chut mot.
-Roi don hang dau tien toi, chi 120 nghin thoi, nhung la ca mot gia tai.
-Sau 1 nam, toi co cua hang dau tien, nho thoi, nhung la cua toi.
-Bay gio toi hieu, khong ai giau sau mot dem, chi co nguoi khong bo cuoc.`;
-}
-function taoPromptTuLoiThoai(cau){
-let c=cau.toLowerCase();
-if(c.includes('trang tay')||c.includes('50 nghin')) return 'chang trai tre Viet Nam mac ao phong cu ngoi trong phong tro nho toi om';
-if(c.includes('cho dem')||c.includes('ban hang rong')) return 'chang trai tre Viet Nam ban hang rong ngoai cho dem';
-if(c.includes('dong hang')||c.includes('2 gio')) return 'chang trai tre Viet Nam dong goi hang trong phong tro dem khuya';
-if(c.includes('hoc')||c.includes('online')) return 'chang trai tre Viet Nam hoc ban hang online truoc laptop cu';
-if(c.includes('don hang')||c.includes('120')) return 'chang trai tre Viet Nam vui mung khi nhan don hang dau tien';
-if(c.includes('cua hang')) return 'chang trai tre Viet Nam mo cua hang nho dau tien nang sang';
-if(c.includes('that bai')||c.includes('mat')) return 'chang trai tre Viet Nam buon nhung kien cuong dung day sau that bai';
-if(c.includes('que')||c.includes('me nau')||c.includes('canh chua')) return 'bua com que Viet Nam, canh chua ca, khoi bep, am cung';
-if(c.includes('cuoc doi')||c.includes('toc do')) return 'nguoi dan ong Viet Nam di bo mot minh tren duong dai, hoang hon, suy tu';
-if(c.includes('mua')||c.includes('cuoi')) return 'cap doi tre Viet Nam duoi mua, cuoi tuoi, lang man';
-return 'chang trai tre Viet Nam khoi nghiep, co gang, anh sang dep, Viet Nam';
-}
-async function aiLamVideo(){
-let text=document.getElementById('loithoai').value.trim(); if(!text){alert('Viet loi thoai truoc!');return}
-luuThongTin();
-nho.loiThoaiCu=text; nho.soVideo++; nho.lichSu.push({text:text, ngay:new Date().toLocaleString('vi-VN')}); if(nho.lichSu.length>20) nho.lichSu.shift(); luuNho();
-let cacCau=text.split('\n').filter(s=>s.trim().length>3);
-document.getElementById('trangthai').innerText='AI dang nho ban thich '+nho.phongCach+', dang lam '+cacCau.length+' canh...';
-document.getElementById('listCanh').innerHTML=''; cacAnh=[];
-let r=document.getElementById('ratio').value.split('x');
-for(let i=0;i<cacCau.length;i++){
-let prompt=taoPromptTuLoiThoai(cacCau[i]);
-let div=document.createElement('div'); div.className='canh'; div.innerHTML='<b>Canh '+(i+1)+':</b> '+cacCau[i]+'<br><small>AI tu hieu: '+prompt+'</small><br><i>Dang tao...</i>'; document.getElementById('listCanh').appendChild(div);
-let url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width='+r[0]+'&height='+r[1]+'&seed='+Math.floor(Math.random()*99999)+'&nologo=true';
-let img=new Image(); img.crossOrigin='anonymous'; img.src=url;
-await new Promise(res=>{img.onload=res; img.onerror=res; setTimeout(res,8000);});
-div.querySelector('i').innerText='Xong!'; let im=document.createElement('img'); im.src=url; div.appendChild(im); cacAnh.push({img:img,text:cacCau[i]});
-if(i<cacCau.length-1){document.getElementById('trangthai').innerText='Xong canh '+(i+1)+'/'+cacCau.length+' - Cho 5 giay...'; await new Promise(res=>setTimeout(res,5000));}
-}
-document.getElementById('trangthai').innerText='Xong '+cacAnh.length+' canh! Dang ghep video... AI da nho video nay roi.';
-ghepVideo();
-}
-function ghepVideo(){
-if(cacAnh.length==0) return;
-let canvas=document.createElement('canvas'); canvas.width=720; canvas.height=1280; let ctx=canvas.getContext('2d'); let stream=canvas.captureStream(30); let rec=new MediaRecorder(stream,{mimeType:'video/webm'}); let chunks=[]; rec.ondataavailable=e=>chunks.push(e.data);
-rec.onstop=()=>{let blob=new Blob(chunks,{type:'video/webm'}); let url=URL.createObjectURL(blob); let v=document.getElementById('vid'); v.src=url; v.style.display='block'; let a=document.getElementById('taiVideo'); a.href=url; a.style.display='block'; document.getElementById('load2').innerText='XONG! AI da nho video nay. Lan sau bam LAM LAI NHU HOM QUA la xong.';};
-rec.start(); let idx=0; let start=Date.now(); let fullText=cacAnh.map(a=>a.text).join('. '); let u=new SpeechSynthesisUtterance(fullText); u.lang='vi-VN'; u.rate=0.95; speechSynthesis.speak(u);
-function ve(){if(idx>=cacAnh.length){rec.stop(); speechSynthesis.cancel(); return} let t=(Date.now()-start)/5000; if(t>=1){idx++; start=Date.now(); if(idx>=cacAnh.length){rec.stop(); return}} let cur=cacAnh[idx]; if(!cur) return; ctx.fillStyle='#000'; ctx.fillRect(0,0,720,1280); let scale=1+t*0.2; let w=720*scale,h=1280*scale; try{ctx.drawImage(cur.img,(720-w)/2,(1280-h)/2,w,h);}catch(e){} ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(0,1050,720,230); ctx.fillStyle='#fff'; ctx.font='bold 32px sans-serif'; let txt=cur.text; if(txt.length>38) txt=txt.substring(0,38)+'...'; ctx.fillText(txt,20,1120); ctx.font='20px sans-serif'; ctx.fillText('Canh '+(idx+1)+'/'+cacAnh.length,20,1180); requestAnimationFrame(ve);} ve();
-}
-hienThiNho();
+document.getElementById('key').value=localStorage.getItem('geminiKey')||'';
 </script>
 </body>
 </html>
